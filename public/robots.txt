@@ -1,0 +1,12 @@
+# ijhop.app
+User-agent: *
+Allow: /
+
+# Het dashboard en de kassaschermen van partners horen niet in Google.
+# Ze zijn ook zonder dit afgeschermd (inloggen, pincode); dit voorkomt alleen
+# dat ze in de zoekresultaten opduiken.
+Disallow: /admin
+Disallow: /admin/
+Disallow: /partner/
+
+Sitemap: https://ijhop.app/sitemap.xml

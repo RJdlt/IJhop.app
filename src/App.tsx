@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Header } from './components/Header'
 import { RouteCard } from './components/RouteCard'
 import { CatchPanel } from './components/CatchPanel'
@@ -11,7 +11,12 @@ import { PrizeEntry } from './components/PrizeEntry'
 import { DealCard } from './components/DealCard'
 import { DealStrip } from './components/DealStrip'
 import { DealTopStrip } from './components/DealTopStrip'
-import { DealRedeem } from './components/DealRedeem'
+// Het codescherm trekt de QR-generator mee (ruim 50 kB) en verschijnt pas als
+// iemand zijn Pontdeal echt opent. Apart laden dus: de klok hoort daar niet op
+// te wachten.
+const DealRedeem = lazy(() =>
+  import('./components/DealRedeem').then((m) => ({ default: m.DealRedeem })),
+)
 import { TipFriend } from './components/TipFriend'
 import { useNow } from './hooks/useNow'
 import { useAnonSession } from './hooks/useAnonSession'
@@ -301,12 +306,14 @@ export default function App() {
       </div>
 
       {redeemOpen && deal && dealCode && (
-        <DealRedeem
-          deal={deal}
-          code={dealCode}
-          onClose={() => setRedeemOpen(false)}
-          preview={dealPreview}
-        />
+        <Suspense fallback={null}>
+          <DealRedeem
+            deal={deal}
+            code={dealCode}
+            onClose={() => setRedeemOpen(false)}
+            preview={dealPreview}
+          />
+        </Suspense>
       )}
 
       {!onboarded && (

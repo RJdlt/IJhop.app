@@ -3,20 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>IJhop — pont tijden over het IJ</title>
-    <meta name="description" content="Live aftelklok naar de eerstvolgende pont over het IJ in Amsterdam. Werkt offline." />
+    <title>IJhop — pont tijden over het IJ in Amsterdam</title>
+    <meta
+      name="description"
+      content="Live aftelklok naar de eerstvolgende pont over het IJ: F1 tot en met F22, beide richtingen, op Amsterdamse tijd. Werkt offline en waarschuwt bij storingen."
+    />
+    <link rel="canonical" href="https://ijhop.app/" />
     <meta name="theme-color" content="#1D9E75" />
-    <meta property="og:title" content="IJhop" />
-    <meta property="og:description" content="Niet zweten, niet zwemmen. Pont tijden over het IJ met live aftelklok." />
+
+    <meta property="og:title" content="IJhop — pont tijden over het IJ" />
+    <meta
+      property="og:description"
+      content="Niet zweten, niet zwemmen. Live aftelklok naar elke pont over het IJ. Werkt offline."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ijhop.app" />
+    <meta property="og:url" content="https://ijhop.app/" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:site_name" content="IJhop" />
+    <!-- Absolute URL: WhatsApp, Signal en LinkedIn halen dit plaatje op zonder
+         de pagina te draaien, en die volgen geen relatief pad. -->
+    <meta property="og:image" content="https://ijhop.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="IJhop: live aftelklok naar elke pont over het IJ" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ijhop.app/og.png" />
+
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
+
+    <!-- Wie zoekt op "pont tijden amsterdam" krijgt hiermee tenminste iets te
+         zien in de zoekresultaten. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "IJhop",
+        "url": "https://ijhop.app/",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "nl-NL",
+        "description": "Live aftelklok naar de eerstvolgende pont over het IJ in Amsterdam.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "areaServed": { "@type": "City", "name": "Amsterdam" }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      Wat hier staat is voor wie geen JavaScript draait: Google leest het met
+      tegenzin, maar WhatsApp, Signal, iMessage en LinkedIn draaien helemaal
+      geen JavaScript. Zonder dit is de pagina voor hen leeg.
+
+      React vervangt deze inhoud zodra de app geladen is. Tot dat moment ziet
+      een bezoeker dit in plaats van een wit scherm, en dat is precies wat je
+      wilt op een steiger met slecht bereik.
+    -->
+    <div id="root">
+      <div class="water-bg flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center">
+        <h1 class="text-3xl font-bold text-slate-900">IJhop</h1>
+        <p class="mt-1 text-sm text-slate-600">niet zweten, niet zwemmen</p>
+        <p class="mt-4 max-w-sm text-sm text-slate-600">
+          Live aftelklok naar de eerstvolgende pont over het IJ in Amsterdam, in beide
+          richtingen en op Amsterdamse tijd. Werkt offline en waarschuwt bij storingen.
+        </p>
+        <p class="mt-4 max-w-sm text-xs text-slate-500">
+          Alle GVB-pontjes: F1 Zamenhofstraat en Azartplein, F2 IJplein en Centraal Station,
+          F3 Buiksloterweg en Centraal Station, F4 Centraal Station en NDSM-werf,
+          F6 Distelweg en Pontsteiger, F7 NDSM-werf en Pontsteiger,
+          F9 Sporenburg en Zeeburgereiland, plus de veren bij Zaandam, Assendelft,
+          Spaarndam en Velsen.
+        </p>
+        <p class="mt-6 text-xs text-slate-400">
+          De klok laadt. <a href="/privacy" class="underline">Privacy</a>
+        </p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
