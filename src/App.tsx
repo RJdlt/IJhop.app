@@ -24,6 +24,7 @@ import { setupPwaAutoUpdate } from './pwa'
 import { startAnalytics, track } from './lib/analytics'
 import { useI18n } from './i18n/i18n'
 import { amsterdamMoment } from './lib/time'
+import { parseSharedLanding } from './lib/share'
 import { LINES, LINE_IDS, timetable } from './lib/schedule'
 import { NotificationOptIn } from './components/NotificationOptIn'
 import { bumpVisits, shouldOfferPrize, markPrizeSeen } from './lib/prize'
@@ -81,6 +82,20 @@ export default function App() {
 
   useEffect(() => startAnalytics(), [])
 
+  // Geopend via een deellink (?line=F2&from=...&ref=share)? Dan staat die lijn
+  // in die richting bovenaan, en meten we dat iemand via delen binnenkwam.
+  const [shared] = useState(() => parseSharedLanding(window.location.search, LINES))
+  useEffect(() => {
+    if (!shared) return
+    track('share_landed', { line: shared.line })
+    // Parameters weghalen: een herlaad of herstart van de PWA telt dan niet nog eens.
+    try {
+      history.replaceState(null, '', window.location.pathname + window.location.hash)
+    } catch {
+      /* faal stil */
+    }
+  }, [shared])
+
   // Hoe vaak deze browser de app al opende; bepaalt of we de prijs-uitnodiging
   // tonen (niet meteen bij het allereerste bezoek).
   const [visits] = useState(() => bumpVisits())
@@ -95,6 +110,9 @@ export default function App() {
     } catch {
       /* faal stil */
     }
+    // De gedeelde richting wint van de onthouden richting, maar wordt pas
+    // onthouden als de bezoeker zelf op wisselen tikt.
+    if (shared) base[shared.line] = shared.flipped
     return base
   })
   const swap = (line: LineId) =>
@@ -129,7 +147,15 @@ export default function App() {
       return next
     })
   const favLines = useMemo(() => LINE_IDS.filter((l) => favs.has(l)), [favs])
-  const otherLines = useMemo(() => LINE_IDS.filter((l) => !favs.has(l)), [favs])
+  const otherLines = useMemo(
+    () => LINE_IDS.filter((l) => !favs.has(l) && l !== shared?.line),
+    [favs, shared],
+  )
+  // Lijnen bovenaan: favorieten (of alles), met een gedeelde lijn voorop.
+  const topLines = useMemo(() => {
+    const basis = favLines.length > 0 ? favLines : LINE_IDS
+    return shared ? [shared.line, ...basis.filter((l) => l !== shared.line)] : basis
+  }, [favLines, shared])
   const [showOthers, setShowOthers] = useState(false)
 
   // Eenmalige favorieten-vraag bij de eerste keer, voor een schoon hoofdscherm.
@@ -161,7 +187,8 @@ export default function App() {
   // Zonder favorieten pakken we de eerst getoonde lijn: dat is wat de
   // bezoeker bovenaan ziet staan.
   const { departStops, arriveStops } = useMemo(() => {
-    const zichtbaar = favLines.length > 0 ? favLines : LINE_IDS.slice(0, 1)
+    const basis = favLines.length > 0 ? favLines : LINE_IDS.slice(0, 1)
+    const zichtbaar = shared ? [shared.line, ...basis.filter((l) => l !== shared.line)] : basis
     const vertrek = new Set<string>()
     const aankomst = new Set<string>()
     for (const line of zichtbaar) {
@@ -171,7 +198,7 @@ export default function App() {
       aankomst.add(richting.to)
     }
     return { departStops: [...vertrek], arriveStops: [...aankomst] }
-  }, [favLines, flipped])
+  }, [favLines, flipped, shared])
 
   const dealStops = useMemo(
     () => [...new Set([...arriveStops, ...departStops])],
@@ -256,7 +283,7 @@ export default function App() {
           {/* Alleen zichtbaar bij een echte storing of 2+ meldingen; laadt
               parallel en houdt de aftelklok nooit op. */}
           <DisruptionBanner favLines={favLines} />
-          {(favLines.length > 0 ? favLines : LINE_IDS).map(renderRoute)}
+          {topLines.map(renderRoute)}
           {favLines.length > 0 && otherLines.length > 0 && (
             <>
               <button
