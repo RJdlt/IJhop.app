@@ -15,6 +15,17 @@ export function Footer() {
       <p>
         {t.dataSource} · {t.lastUpdated} {updated}
       </p>
+      <p>
+        {t.rainSource}:{' '}
+        <a
+          href="https://www.buienradar.nl"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2"
+        >
+          Buienradar.nl
+        </a>
+      </p>
       <p className="inline-flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         {t.offlineReady}
