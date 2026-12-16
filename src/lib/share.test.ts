@@ -93,3 +93,26 @@ describe('shareOrCopy', () => {
     expect(await shareOrCopy(data)).toBe('failed')
   })
 })
+
+describe('app delen', () => {
+  it('maakt een link naar de app zelf met ref=share en src=app', async () => {
+    const { buildAppShareUrl } = await import('./share')
+    const url = new URL(buildAppShareUrl('https://ijhop.app'))
+    expect(url.pathname).toBe('/')
+    expect(url.searchParams.get('ref')).toBe('share')
+    expect(url.searchParams.get('src')).toBe('app')
+    expect(url.searchParams.has('line')).toBe(false)
+  })
+
+  it('herkent een bezoek via delen, met of zonder lijn', async () => {
+    const { isShareVisit } = await import('./share')
+    expect(isShareVisit('?ref=share&src=app')).toBe(true)
+    expect(isShareVisit('?line=F2&from=ndsm&ref=share')).toBe(true)
+    expect(isShareVisit('?ref=twitter')).toBe(false)
+    expect(isShareVisit('')).toBe(false)
+  })
+
+  it('geeft bij een app-link geen lijn terug, dus het scherm blijft zoals het was', () => {
+    expect(parseSharedLanding('?ref=share&src=app', lines)).toBeNull()
+  })
+})

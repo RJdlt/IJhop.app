@@ -29,6 +29,19 @@ export function buildShareUrl(origin: string, c: ShareConnection): string {
   return url.toString()
 }
 
+/** De link om IJhop zelf te delen: de app, zonder lijn, met `ref=share&src=app`. */
+export function buildAppShareUrl(origin: string): string {
+  const url = new URL('/', origin)
+  url.searchParams.set('ref', 'share')
+  url.searchParams.set('src', 'app')
+  return url.toString()
+}
+
+/** Is dit bezoek via een deellink binnengekomen (van een lijn of van de app)? */
+export function isShareVisit(search: string): boolean {
+  return new URLSearchParams(search).get('ref') === 'share'
+}
+
 /**
  * Leest een deellink terug. Geeft alleen iets terug bij `ref=share` en een lijn
  * die echt bestaat; alles wat daarvan afwijkt (handmatig aangepaste links,

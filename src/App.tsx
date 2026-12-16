@@ -24,7 +24,7 @@ import { setupPwaAutoUpdate } from './pwa'
 import { startAnalytics, track } from './lib/analytics'
 import { useI18n } from './i18n/i18n'
 import { amsterdamMoment } from './lib/time'
-import { parseSharedLanding } from './lib/share'
+import { isShareVisit, parseSharedLanding } from './lib/share'
 import { LINES, LINE_IDS, timetable } from './lib/schedule'
 import { NotificationOptIn } from './components/NotificationOptIn'
 import { bumpVisits, shouldOfferPrize, markPrizeSeen } from './lib/prize'
@@ -85,16 +85,18 @@ export default function App() {
   // Geopend via een deellink (?line=F2&from=...&ref=share)? Dan staat die lijn
   // in die richting bovenaan, en meten we dat iemand via delen binnenkwam.
   const [shared] = useState(() => parseSharedLanding(window.location.search, LINES))
+  // Ook een link naar de app zelf (zonder lijn) telt als binnenkomst via delen.
+  const [shareVisit] = useState(() => isShareVisit(window.location.search))
   useEffect(() => {
-    if (!shared) return
-    track('share_landed', { line: shared.line })
+    if (!shareVisit) return
+    track('share_landed', { kind: shared ? 'line' : 'app', line: shared?.line ?? null })
     // Parameters weghalen: een herlaad of herstart van de PWA telt dan niet nog eens.
     try {
       history.replaceState(null, '', window.location.pathname + window.location.hash)
     } catch {
       /* faal stil */
     }
-  }, [shared])
+  }, [shareVisit, shared])
 
   // Hoe vaak deze browser de app al opende; bepaalt of we de prijs-uitnodiging
   // tonen (niet meteen bij het allereerste bezoek).

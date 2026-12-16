@@ -28,6 +28,9 @@ export interface Strings {
   shareCopied: string
   shareText: string
   shareTextNoTime: string
+  shareApp: string
+  shareAppCopied: string
+  shareAppText: string
   dismiss: string
   // Pushmeldingen
   pushTitle: string
@@ -166,6 +169,9 @@ export const STRINGS: Record<Lang, Strings> = {
     shareCopied: 'Link gekopieerd',
     shareText: 'Pont {line} vertrekt om {time} vanaf {from} naar {to}. Live vertrektijden op IJhop.',
     shareTextNoTime: 'Pont {line} van {from} naar {to}. Live vertrektijden op IJhop.',
+    shareApp: 'Deel IJhop',
+    shareAppCopied: 'Link gekopieerd',
+    shareAppText: 'Nooit meer rennen voor de pont. IJhop telt af tot de volgende pont in Amsterdam.',
     dismiss: 'Sluiten',
     pushTitle: 'Melding bij storing',
     pushExplain: 'Krijg een seintje als jouw favoriete pont niet vaart. Alleen storingen, nooit reclame.',
@@ -304,6 +310,9 @@ export const STRINGS: Record<Lang, Strings> = {
     shareCopied: 'Link copied',
     shareText: 'Ferry {line} leaves {from} for {to} at {time}. Live departure times on IJhop.',
     shareTextNoTime: 'Ferry {line} from {from} to {to}. Live departure times on IJhop.',
+    shareApp: 'Share IJhop',
+    shareAppCopied: 'Link copied',
+    shareAppText: 'Never run for the ferry again. IJhop counts down to the next Amsterdam ferry.',
     dismiss: 'Dismiss',
     pushTitle: 'Disruption alerts',
     pushExplain: 'Get a heads-up when your favourite ferry is not sailing. Disruptions only, never ads.',

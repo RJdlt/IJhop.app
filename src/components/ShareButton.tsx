@@ -42,7 +42,7 @@ export function ShareButton({ connection, depTime }: ShareButtonProps) {
       text,
       url: buildShareUrl(origin, { line, from }),
     })
-    track('share_clicked', { line, method: result })
+    track('share_clicked', { kind: 'line', line, method: result })
     if (result === 'copied') {
       setState('copied')
       if (timer.current) clearTimeout(timer.current)
@@ -55,10 +55,10 @@ export function ShareButton({ connection, depTime }: ShareButtonProps) {
       type="button"
       onClick={onShare}
       aria-live="polite"
-      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
         state === 'copied'
-          ? 'text-emerald-600 dark:text-emerald-400'
-          : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600 dark:hover:bg-white/5 dark:hover:text-slate-300'
+          ? 'bg-brand-deep text-white'
+          : 'bg-brand/10 text-brand-deep hover:bg-brand/20 dark:bg-brand/20 dark:text-brand dark:hover:bg-brand/30'
       }`}
     >
       {state === 'copied' ? `✓ ${t.shareCopied}` : `↗ ${t.shareAction}`}
