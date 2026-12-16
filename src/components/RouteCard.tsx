@@ -7,6 +7,8 @@ import { canReport, reportDelay } from '../lib/delayReports'
 import { track } from '../lib/analytics'
 import { SwapIcon } from './icons'
 import { ShareButton } from './ShareButton'
+import { useRain } from '../hooks/useRain'
+import { summarizeRain } from '../lib/rain'
 import { fillTemplate } from '../lib/share'
 
 interface RouteCardProps {
@@ -23,6 +25,20 @@ export function RouteCard({ connection, nowSecondOfWeek, onSwap, favorite, onTog
   const color = LINES[line].color
   const departures = nextDepartures({ from, to, nowSecondOfWeek, limit: 4 })
   const next = departures[0]
+
+  // Regen bij de vertrek steiger, uit de radar van Buienradar. Zolang er
+  // niets bekend is (laden, offline, bron stuk) staat er geen regel.
+  const rainPoints = useRain(STOPS[from]?.lat, STOPS[from]?.lon)
+  const rain = rainPoints ? summarizeRain(rainPoints, (nowSecondOfWeek % 86400) / 60) : null
+  const rainText = !rain
+    ? ''
+    : rain.kind === 'dry'
+      ? t.rainDry
+      : rain.kind === 'rain-soon'
+        ? fillTemplate(t.rainSoon, { n: String(Math.max(1, Math.round(rain.inMin))) })
+        : rain.untilMin === null
+          ? t.rainNowLong
+          : fillTemplate(t.rainNowUntil, { n: String(Math.max(1, Math.round(rain.untilMin))) })
 
   // Laatste pont van vandaag voor deze richting; null bij doorvarende lijnen
   // of als hij al weg is. Het laatste uur kleurt amber: dan is het dringend.
@@ -107,6 +123,17 @@ export function RouteCard({ connection, nowSecondOfWeek, onSwap, favorite, onTog
               {t.now} {next.dep} · {next.dur} {t.min} {t.crossing}
             </span>
           </div>
+          {rain && (
+            <p
+              className={`mt-1.5 text-xs ${
+                rain.kind === 'dry'
+                  ? 'text-slate-400'
+                  : 'font-semibold text-sky-600 dark:text-sky-400'
+              }`}
+            >
+              {rain.kind === 'dry' ? '☀️' : '🌧️'} {rainText}
+            </p>
+          )}
         </div>
       ) : (
         <p className="px-5 py-6 text-sm text-slate-500">{t.noDepartures}</p>

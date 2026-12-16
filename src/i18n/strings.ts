@@ -31,6 +31,11 @@ export interface Strings {
   shareCopied: string
   shareText: string
   shareTextNoTime: string
+  rainDry: string
+  rainSoon: string
+  rainNowUntil: string
+  rainNowLong: string
+  rainSource: string
   shareApp: string
   shareAppCopied: string
   shareAppText: string
@@ -175,6 +180,11 @@ export const STRINGS: Record<Lang, Strings> = {
     shareCopied: 'Link gekopieerd',
     shareText: 'Pont {line} vertrekt om {time} vanaf {from} naar {to}. Live vertrektijden op IJhop.',
     shareTextNoTime: 'Pont {line} van {from} naar {to}. Live vertrektijden op IJhop.',
+    rainDry: 'Droog het komende uur',
+    rainSoon: 'Regen over {n} min',
+    rainNowUntil: 'Regen nu, droog over {n} min',
+    rainNowLong: 'Regen het komende uur',
+    rainSource: 'Regendata',
     shareApp: 'Deel IJhop',
     shareAppCopied: 'Link gekopieerd',
     shareAppText: 'Nooit meer rennen voor de pont. IJhop telt af tot de volgende pont in Amsterdam.',
@@ -319,6 +329,11 @@ export const STRINGS: Record<Lang, Strings> = {
     shareCopied: 'Link copied',
     shareText: 'Ferry {line} leaves {from} for {to} at {time}. Live departure times on IJhop.',
     shareTextNoTime: 'Ferry {line} from {from} to {to}. Live departure times on IJhop.',
+    rainDry: 'Dry for the next hour',
+    rainSoon: 'Rain in {n} min',
+    rainNowUntil: 'Raining now, dry in {n} min',
+    rainNowLong: 'Rain for the next hour',
+    rainSource: 'Rain data',
     shareApp: 'Share IJhop',
     shareAppCopied: 'Link copied',
     shareAppText: 'Never run for the ferry again. IJhop counts down to the next Amsterdam ferry.',
