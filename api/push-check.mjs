@@ -6,9 +6,11 @@
  */
 import { createRequire } from 'node:module'
 import { filterFerryAlerts, alertLines } from './_lib/ferryAlerts.mjs'
+import { createAlertsFeed } from './_lib/alertsFeed.mjs'
 
 const require = createRequire(import.meta.url)
-const FEED_URL = 'https://gtfs.ovapi.nl/nl/alerts.pb'
+// Eigen instance met korter stale-venster: een push moet niet op oude data leunen.
+const getFeed = createAlertsFeed({ maxStaleMs: 10 * 60_000 })
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 
@@ -45,9 +47,7 @@ export default async function handler(req, res) {
     )
 
     // 1. Actuele veeralerts.
-    const r = await fetch(FEED_URL, { signal: AbortSignal.timeout(12_000) })
-    if (!r.ok) throw new Error(`upstream ${r.status}`)
-    const buf = new Uint8Array(await r.arrayBuffer())
+    const { buf } = await getFeed()
     const feed = transit_realtime.FeedMessage.decode(buf)
     const plain = transit_realtime.FeedMessage.toObject(feed, { longs: String })
     const alerts = filterFerryAlerts(plain.entity ?? [], Math.floor(Date.now() / 1000))
