@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/i18n'
 import { clockCountdown, relativeLabel } from '../lib/format'
-import { LINES, STOPS, nextDepartures } from '../lib/schedule'
+import { LINES, STOPS, lastDeparture, nextDepartures } from '../lib/schedule'
 import type { StopPair } from '../lib/schedule'
 import { canReport, reportDelay } from '../lib/delayReports'
 import { track } from '../lib/analytics'
 import { SwapIcon } from './icons'
 import { ShareButton } from './ShareButton'
+import { fillTemplate } from '../lib/share'
 
 interface RouteCardProps {
   connection: StopPair
@@ -22,6 +23,19 @@ export function RouteCard({ connection, nowSecondOfWeek, onSwap, favorite, onTog
   const color = LINES[line].color
   const departures = nextDepartures({ from, to, nowSecondOfWeek, limit: 4 })
   const next = departures[0]
+
+  // Laatste pont van vandaag voor deze richting; null bij doorvarende lijnen
+  // of als hij al weg is. Het laatste uur kleurt amber: dan is het dringend.
+  const last = lastDeparture({ from, to, nowSecondOfWeek })
+  const lastIsNext = !!last && !!next && next.m === last.m
+  const lastSoon = !!last && last.secondsUntil <= 3600
+  const lastText = !last
+    ? ''
+    : lastIsNext
+      ? t.lastFerryNow
+      : lastSoon
+        ? fillTemplate(t.lastFerrySoon, { rel: relativeLabel(last.secondsUntil, lang), time: last.dep })
+        : fillTemplate(t.lastFerry, { time: last.dep })
 
   // Community-melding: één tik, anoniem, max één per lijn per 20 minuten.
   const [delayState, setDelayState] = useState<'idle' | 'busy' | 'done' | 'cooldown'>(() =>
@@ -111,6 +125,16 @@ export function RouteCard({ connection, nowSecondOfWeek, onSwap, favorite, onTog
             </li>
           ))}
         </ul>
+      )}
+
+      {last && (
+        <p
+          className={`border-t border-slate-100 px-5 py-2 text-xs dark:border-white/5 ${
+            lastSoon ? 'font-semibold text-amber-600 dark:text-amber-400' : 'text-slate-400'
+          }`}
+        >
+          🌙 {lastText}
+        </p>
       )}
 
       {/* Delen links, vertraagd melden rechts: twee subtiele acties. */}

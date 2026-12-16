@@ -84,3 +84,74 @@ export function firstCatchable(
 export function stopName(id: StopId): string {
   return STOPS[id].name
 }
+
+/**
+ * Pauze (in minuten) tussen de laatste afvaart van een dienstdag en de eerste
+ * van de dag erna waaronder we spreken van een "nacht". Korter betekent dat de
+ * lijn praktisch doorvaart (F3, F20, F21, F22): dan bestaat er geen laatste
+ * pont om te halen en tonen we er niets over.
+ */
+export const NACHTPAUZE_MIN = 90
+
+interface Dienstdag {
+  last: Departure
+  /** Valt er na de laatste afvaart een echte nachtpauze? */
+  nachtpauze: boolean
+}
+
+const dienstdagCache = new Map<string, Dienstdag | null>()
+
+/** De laatste afvaart van de dienstdag die op `weekday` (0 = maandag) begint. */
+function dienstdag(from: StopId, to: StopId, weekday: number): Dienstdag | null {
+  const wd = ((weekday % 7) + 7) % 7
+  const key = `${from}|${to}|${wd}`
+  const cached = dienstdagCache.get(key)
+  if (cached !== undefined) return cached
+
+  const dag = (d: number) =>
+    (timetable.schedule[String(((d % 7) + 7) % 7)] ?? []).filter((x) => x.from === from && x.to === to)
+  const vandaag = dag(wd)
+  let result: Dienstdag | null = null
+  if (vandaag.length > 0) {
+    const last = vandaag.reduce((a, b) => (b.m > a.m ? b : a))
+    const morgen = dag(wd + 1)
+    const eersteMorgen = morgen.length > 0 ? Math.min(...morgen.map((x) => x.m)) : Infinity
+    result = { last, nachtpauze: 1440 + eersteMorgen - last.m >= NACHTPAUZE_MIN }
+  }
+  dienstdagCache.set(key, result)
+  return result
+}
+
+/**
+ * De laatste pont van de dienstdag die nu loopt, voor één richting. Een afvaart
+ * na middernacht hoort bij de dag ervoor, dus om 01:00 kijken we eerst naar de
+ * dienstdag van gisteren.
+ *
+ * Geeft null als de laatste pont al weg is (de eerstvolgende afvaart is dan
+ * die van de volgende ochtend, en die staat al in de klok) en bij lijnen die
+ * praktisch doorvaren.
+ */
+export function lastDeparture({
+  from,
+  to,
+  nowSecondOfWeek,
+}: {
+  from: StopId
+  to: StopId
+  nowSecondOfWeek: number
+}): UpcomingDeparture | null {
+  const weekday = Math.floor(nowSecondOfWeek / 86400)
+  const nowInDay = nowSecondOfWeek % 86400
+
+  const gisteren = dienstdag(from, to, weekday - 1)
+  if (gisteren?.nachtpauze) {
+    const secondsUntil = gisteren.last.m * 60 - 86400 - nowInDay
+    if (secondsUntil >= 0) return { ...gisteren.last, secondsUntil }
+  }
+  const vandaag = dienstdag(from, to, weekday)
+  if (vandaag?.nachtpauze) {
+    const secondsUntil = vandaag.last.m * 60 - nowInDay
+    if (secondsUntil >= 0) return { ...vandaag.last, secondsUntil }
+  }
+  return null
+}
