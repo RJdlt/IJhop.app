@@ -23,6 +23,11 @@ export interface Strings {
   delayThanks: string
   delayAlready: string
   delayCrowd: string
+  // Verbinding delen
+  shareAction: string
+  shareCopied: string
+  shareText: string
+  shareTextNoTime: string
   dismiss: string
   // Pushmeldingen
   pushTitle: string
@@ -157,6 +162,10 @@ export const STRINGS: Record<Lang, Strings> = {
     delayThanks: 'Gemeld, dank je!',
     delayAlready: 'Al gemeld',
     delayCrowd: 'reizigers melden vertraging',
+    shareAction: 'Deel',
+    shareCopied: 'Link gekopieerd',
+    shareText: 'Pont {line} vertrekt om {time} vanaf {from} naar {to}. Live vertrektijden op IJhop.',
+    shareTextNoTime: 'Pont {line} van {from} naar {to}. Live vertrektijden op IJhop.',
     dismiss: 'Sluiten',
     pushTitle: 'Melding bij storing',
     pushExplain: 'Krijg een seintje als jouw favoriete pont niet vaart. Alleen storingen, nooit reclame.',
@@ -291,6 +300,10 @@ export const STRINGS: Record<Lang, Strings> = {
     delayThanks: 'Reported, thanks!',
     delayAlready: 'Already reported',
     delayCrowd: 'travellers report a delay',
+    shareAction: 'Share',
+    shareCopied: 'Link copied',
+    shareText: 'Ferry {line} leaves {from} for {to} at {time}. Live departure times on IJhop.',
+    shareTextNoTime: 'Ferry {line} from {from} to {to}. Live departure times on IJhop.',
     dismiss: 'Dismiss',
     pushTitle: 'Disruption alerts',
     pushExplain: 'Get a heads-up when your favourite ferry is not sailing. Disruptions only, never ads.',

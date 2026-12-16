@@ -6,6 +6,7 @@ import type { StopPair } from '../lib/schedule'
 import { canReport, reportDelay } from '../lib/delayReports'
 import { track } from '../lib/analytics'
 import { SwapIcon } from './icons'
+import { ShareButton } from './ShareButton'
 
 interface RouteCardProps {
   connection: StopPair
@@ -112,8 +113,9 @@ export function RouteCard({ connection, nowSecondOfWeek, onSwap, favorite, onTog
         </ul>
       )}
 
-      {/* Vertraagd? Eén subtiele actie; waarschuwt anderen anoniem. */}
-      <div className="flex justify-end border-t border-slate-100 px-5 py-1.5 dark:border-white/5">
+      {/* Delen links, vertraagd melden rechts: twee subtiele acties. */}
+      <div className="flex items-center justify-between border-t border-slate-100 px-5 py-1.5 dark:border-white/5">
+        <ShareButton connection={connection} depTime={next?.dep} />
         <button
           type="button"
           onClick={onReportDelay}
