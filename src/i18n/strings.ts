@@ -24,6 +24,9 @@ export interface Strings {
   delayAlready: string
   delayCrowd: string
   // Verbinding delen
+  lastFerry: string
+  lastFerrySoon: string
+  lastFerryNow: string
   shareAction: string
   shareCopied: string
   shareText: string
@@ -165,6 +168,9 @@ export const STRINGS: Record<Lang, Strings> = {
     delayThanks: 'Gemeld, dank je!',
     delayAlready: 'Al gemeld',
     delayCrowd: 'reizigers melden vertraging',
+    lastFerry: 'Laatste pont {time}',
+    lastFerrySoon: 'Laatste pont over {rel} ({time})',
+    lastFerryNow: 'Dit is de laatste pont',
     shareAction: 'Deel',
     shareCopied: 'Link gekopieerd',
     shareText: 'Pont {line} vertrekt om {time} vanaf {from} naar {to}. Live vertrektijden op IJhop.',
@@ -306,6 +312,9 @@ export const STRINGS: Record<Lang, Strings> = {
     delayThanks: 'Reported, thanks!',
     delayAlready: 'Already reported',
     delayCrowd: 'travellers report a delay',
+    lastFerry: 'Last ferry {time}',
+    lastFerrySoon: 'Last ferry in {rel} ({time})',
+    lastFerryNow: 'This is the last ferry',
     shareAction: 'Share',
     shareCopied: 'Link copied',
     shareText: 'Ferry {line} leaves {from} for {to} at {time}. Live departure times on IJhop.',
