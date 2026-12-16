@@ -79,3 +79,13 @@ export function MoonIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
+
+export function ShareIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} {...props}>
+      <path d="M12 15V4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m8 7.5 4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H18" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}

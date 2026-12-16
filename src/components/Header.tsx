@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/i18n'
 import { useTheme } from '../hooks/useTheme'
 import { FerryIcon, MoonIcon, SunIcon } from './icons'
+import { ShareAppButton } from './ShareAppButton'
 
 export function Header() {
   const { t, lang, toggle } = useI18n()
@@ -23,6 +24,7 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-1.5">
+        <ShareAppButton />
         <button
           type="button"
           onClick={toggle}

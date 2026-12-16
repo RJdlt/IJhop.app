@@ -42,7 +42,7 @@ export function ShareButton({ connection, depTime }: ShareButtonProps) {
       text,
       url: buildShareUrl(origin, { line, from }),
     })
-    track('share_clicked', { line, method: result })
+    track('share_clicked', { kind: 'line', line, method: result })
     if (result === 'copied') {
       setState('copied')
       if (timer.current) clearTimeout(timer.current)
